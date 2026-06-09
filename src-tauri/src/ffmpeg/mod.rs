@@ -39,10 +39,7 @@ pub(crate) fn no_window(cmd: &mut Command) -> &mut Command {
 /// 外部ツール（ffprobe/ffmpeg/fpcalc 等）がハングすると呼び出しスレッドが永久固定される。
 /// 本関数は `timeout` を超えたら子プロセスを kill し `TimedOut` エラーを返す。
 /// stdout/stderr は専用スレッドで読み切り、パイプバッファ詰まりによるデッドロックを防ぐ。
-pub(crate) fn output_with_timeout(
-    cmd: &mut Command,
-    timeout: Duration,
-) -> std::io::Result<Output> {
+pub(crate) fn output_with_timeout(cmd: &mut Command, timeout: Duration) -> std::io::Result<Output> {
     cmd.stdin(Stdio::null())
         .stdout(Stdio::piped())
         .stderr(Stdio::piped());
@@ -123,7 +120,8 @@ mod tests {
             c.args(["-c", "echo hello"]);
             c
         };
-        let out = output_with_timeout(&mut cmd, Duration::from_secs(10)).expect("実行に成功するはず");
+        let out =
+            output_with_timeout(&mut cmd, Duration::from_secs(10)).expect("実行に成功するはず");
         assert!(out.status.success());
         assert!(String::from_utf8_lossy(&out.stdout).contains("hello"));
     }
@@ -160,7 +158,8 @@ mod tests {
             c.arg(path);
             c
         };
-        let out = output_with_timeout(&mut cmd, Duration::from_secs(30)).expect("実行に成功するはず");
+        let out =
+            output_with_timeout(&mut cmd, Duration::from_secs(30)).expect("実行に成功するはず");
         assert!(out.status.success());
         assert!(out.stdout.len() >= 200_000);
     }

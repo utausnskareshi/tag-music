@@ -184,8 +184,8 @@ pub async fn ffmpeg_status(app: tauri::AppHandle) -> Result<FfmpegStatus, String
 #[tauri::command]
 pub fn download_ffmpeg(app: tauri::AppHandle) -> Result<(), String> {
     // フラグ取得を spawn 前に同期実行し、二重実行なら即エラーを呼び出し元へ返す
-    let guard = crate::ffmpeg::download::begin()
-        .ok_or_else(|| "既にダウンロード中です".to_string())?;
+    let guard =
+        crate::ffmpeg::download::begin().ok_or_else(|| "既にダウンロード中です".to_string())?;
     std::thread::spawn(move || crate::ffmpeg::download::run(&app, guard));
     Ok(())
 }

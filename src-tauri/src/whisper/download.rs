@@ -82,8 +82,9 @@ pub fn run_binary(app: &AppHandle, _guard: DownloadGuard) {
 /// モデルをダウンロードして配置する。guard は呼び出し元で取得済み。
 pub fn run_model(app: &AppHandle, model_id: &str, _guard: DownloadGuard) {
     // パニックでも必ず done/error を emit する（フロントの進捗表示が固定されないように）
-    let result =
-        std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| download_model(app, model_id)));
+    let result = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
+        download_model(app, model_id)
+    }));
     match result {
         Ok(Ok(())) => emit(app, MODEL_EVENT, "done", 0, 0, None),
         Ok(Err(e)) => emit(app, MODEL_EVENT, "error", 0, 0, Some(e)),

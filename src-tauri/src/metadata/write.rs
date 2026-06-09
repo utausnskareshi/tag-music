@@ -915,9 +915,9 @@ fn restore_vorbis_synced_lyrics(
             if f.vorbis_comments().is_none() {
                 f.set_vorbis_comments(VorbisComments::new());
             }
-            let vc = f.vorbis_comments_mut().ok_or_else(|| {
-                WriteError::Tag("Vorbis コメントを初期化できません".to_string())
-            })?;
+            let vc = f
+                .vorbis_comments_mut()
+                .ok_or_else(|| WriteError::Tag("Vorbis コメントを初期化できません".to_string()))?;
             vc.insert(SYNCED_LYRICS_KEY.to_string(), synced.to_string());
             f.save_to_path(path, WriteOptions::default())
                 .map_err(|e| WriteError::Tag(e.to_string()))
@@ -1376,7 +1376,10 @@ mod tests {
         c1.title = Some("V1".to_string());
         write_track(&path, &c1, WriteMode::Overwrite, true).unwrap();
         let bak_after_first = fs::read(&bak).unwrap();
-        assert_eq!(bak_after_first, original, ".bak が改変前の原本になっていない");
+        assert_eq!(
+            bak_after_first, original,
+            ".bak が改変前の原本になっていない"
+        );
 
         // 2回目: title=V2 を backup=true で書く → .bak は初回の原本のまま（上書きされない）
         let mut c2 = MetadataCandidate::empty("test");
@@ -1490,7 +1493,11 @@ mod tests {
 
         // 同期・非同期とも保持されていること
         let emb = crate::metadata::read::read_embedded_lyrics(&path).expect("読み取り成功");
-        assert_eq!(emb.plain.as_deref(), Some("plain"), "非同期歌詞が保持される");
+        assert_eq!(
+            emb.plain.as_deref(),
+            Some("plain"),
+            "非同期歌詞が保持される"
+        );
         assert!(
             emb.synced.is_some(),
             "同期歌詞が write_track で消えてはいけない"
@@ -1857,7 +1864,11 @@ mod tests {
         assert_eq!(t.disc_total, Some(2), "{label}: disc_total");
         assert_eq!(t.genre.as_deref(), Some("My Genre"), "{label}: genre");
         assert_eq!(t.year, Some(2021), "{label}: year");
-        assert_eq!(t.composer.as_deref(), Some("My Composer"), "{label}: composer");
+        assert_eq!(
+            t.composer.as_deref(),
+            Some("My Composer"),
+            "{label}: composer"
+        );
         assert_eq!(t.comment.as_deref(), Some("My Comment"), "{label}: comment");
     }
 

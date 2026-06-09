@@ -70,10 +70,7 @@ fn parse(text: &str) -> Result<Vec<MetadataCandidate>, ProviderError> {
             let msg = err.message.unwrap_or_else(|| "不明なエラー".to_string());
             // クォータ/レート制限は専用エラーにして他プロバイダと体験を揃える
             let lower = msg.to_lowercase();
-            if lower.contains("quota")
-                || lower.contains("limit")
-                || lower.contains("too many")
-            {
+            if lower.contains("quota") || lower.contains("limit") || lower.contains("too many") {
                 return Err(ProviderError::RateLimited);
             }
             let kind = err.kind.unwrap_or_default();
@@ -82,7 +79,9 @@ fn parse(text: &str) -> Result<Vec<MetadataCandidate>, ProviderError> {
             } else {
                 format!("（{kind}）")
             };
-            return Err(ProviderError::Network(format!("Deezer API エラー: {msg}{suffix}")));
+            return Err(ProviderError::Network(format!(
+                "Deezer API エラー: {msg}{suffix}"
+            )));
         }
     }
     Ok(parsed.data.into_iter().map(to_candidate).collect())

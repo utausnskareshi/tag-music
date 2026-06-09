@@ -52,7 +52,9 @@ fn read_tagged(path: &Path) -> Result<TaggedFile, MetadataError> {
             .guess_file_type()
             .map_err(|e| MetadataError::Parse(e.to_string()))?;
     }
-    probe.read().map_err(|e| MetadataError::Parse(e.to_string()))
+    probe
+        .read()
+        .map_err(|e| MetadataError::Parse(e.to_string()))
 }
 
 /// `.oga`(AudioFormat::Oga) の実際の中身を内容から判定して実フォーマットへ解決する。
